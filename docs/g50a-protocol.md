@@ -1117,6 +1117,21 @@ Each matched **7/7 samples** with varying values, so these are not chance fits.
 Exact matches on `63HS1` 22.3, `TH7` 25.8, `TH3` 36.9, `THHS` 58.5, `Tc` 37.8, `Iu` 12.9, `Iw` 12.6;
 within normal drift on `TH4`, `TH6`, `63LS`, `TH5`, `Vdc`, `Te`. So the map is not P400-specific.
 
+✅ **Unit of `F` is Hz, from Mitsubishi's own tables (2026-11-29).** The MainteToolNet conversion
+tables define it: `Tables/OC_CONV3.dll` names `F` "All temporary frequencies" and `Foc` "Temporary
+frequency", both `<Unit_EA>Hz</Unit_EA>`, with the note that the value "is determined based on the
+tentative frequency, and does not represent the actual compressor frequency"; `Tables/PUMY_CONV3.dll`
+labels it `F/Hz`, "Compressor frequency", unit Hz. So `F` is not a 0–100 % load figure and can exceed
+100; a percentage would need the model's maximum frequency from its installation manual.
+
+**Third unit type, 2026-11-29 — OC 83, a PUHY-(E)P300** (2-pipe heat pump, fw 7.72/5.02), heating,
+against an *Operation Status Monitor* panel (60 s refresh) 3–11 s after the raw read:
+`90` = `00 00 12 00 50 14 12 64 14 03 00 00`. Byte 7 = **100 = panel `FAN` 100**, so `FAN` holds on
+PUHY too. Byte 2 read 18 against panel `F`/`Foc` 21 while `F` was falling (22 a few minutes earlier),
+consistent with the panel's 60 s lag, not a contradiction. **Byte 4 read `0x50` = 80** — no field on
+that panel shows 80 (`Save` 100, `QjC` 0, `QjH` 10, `LEV1` 0, `LEV2` 2000), so it stays unidentified;
+on the three PURYs read the same afternoon it was 100.
+
 ⚠️ **`F` vs `Foc` — narrowed, and probably not resolvable on this installation.**
 
 Updated 2026-09-07 with labelled frames from a *second* outdoor unit (OC 51, a P350) during a live
