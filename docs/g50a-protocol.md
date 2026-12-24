@@ -887,6 +887,38 @@ Response `39FE00` + 13 payload bytes: one lead byte, then six 16-bit fields.
 
 TH1/TH2/TH3 matched the GUI **exactly on every unit tested**.
 
+#### Bank `00` on GUF fresh-air units — `InletTemp` is field 4, not TH1
+
+Observed 2026-12-24 on four `GUF-100RD`/`GUF-100RDH` units (two controllers, both families), bank
+`00` read and the XML `InletTemp` read within the same minute. The payload has the same length and
+lead byte, but **the XML `InletTemp` equals the fourth field (the `F/P` unit's TH4 slot), not the
+first**:
+
+```
+GUF, heating:  39FE00 00 0049 0342 0385 0182 0179 0000   XML InletTemp="18.1"
+GUF, heating:  39FE00 00 0078 0331 0344 0248 0206 0000   XML InletTemp="24.7"
+GUF, idle:     39FE00 00 0129 0225 0198 0226 0202 0000   XML InletTemp="22.6"
+```
+
+| Field | `F/P` unit | GUF (observed) |
+|---|---|---|
+| 1 | TH1 intake = `InletTemp` | **coldest field on every unit** (4.9–12.9 °C in winter); plausibly fresh air before the Lossnay core — unconfirmed |
+| 2 | TH2 liquid pipe | liquid pipe (28–39 °C heating) |
+| 3 | TH3 gas pipe | gas pipe (34–53 °C heating) |
+| 4 | TH4, `7FFF` if absent | **= XML `InletTemp`** on all four units |
+| 5 | unidentified | 2–4 K below field 4; unidentified |
+
+What field 4 measures is **upstream of the DX coil**: one unit read 18 °C with its LEV at 572
+pulses and the gas pipe at 41–43 °C, which leaves air far warmer at full fan. Whether it is fresh
+air after the Lossnay core or return air before it is **not settled** — one unit's value fits the
+first, another's (24.8 °C while heating at ~5 °C outside) only the second. Either way a GUF's
+`InletTemp` is **neither supply air nor reliably a room temperature**, and a GUF in `HEAT` whose
+`InletTemp` sits below setpoint never thermo-offs. Thermistor positions from the GUF service manual
+would settle field 1, 4 and 5; until then do not label them.
+
+Any client that decodes bank `00` must branch on unit type (check `2104` / the GUF model first, as
+for the dip-switch payload in §8l) rather than read TH1 from field 1.
+
 ### Bank `81` — capacity save + superheat
 
 Response `39FE81` + 13 payload bytes:
